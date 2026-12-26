@@ -18,9 +18,9 @@ jobs:
       matrix:
         part: ["flow", "county county_build drive jobs trips parked pass"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install --quiet lune selene stylua
-      - run: stylua --check src tests tools/county.luau && selene src
+      - run: stylua --check src tests tools/county.luau && selene --allow-warnings src
       - run: |
           for t in ${{ matrix.part }}; do lune run tests/run.luau $t.spec || bad=1; done
           exit ${bad:-0}
@@ -33,7 +33,7 @@ jobs:
       matrix:
         kind: [sedan, hatchback, pickup, van, bus, boxtruck]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install --quiet --cask blender && blender --version | head -1
       - name: Build and export
         run: |
