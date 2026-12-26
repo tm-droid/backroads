@@ -44,12 +44,14 @@ local BODY = PhysicalProperties.new(1, 0.12, 0.1, 20, 1)
 -- The low part of a bumper passes over the ground and still hits cars, walls and trees. The road's slabs carry only the
 -- wheels, which feel for them by themselves: a body would catch on their square edges, where the eye sees a soft bank.
 -- On its side or roof a car lies on the ground just under them. A bridge has no ground, so its slabs hold everything.
-for _, name in { "Ground", "Slab", "Bumper", "Body" } do
+for _, name in { "Ground", "Slab", "Bumper", "Body", "Traffic" } do
 	PhysicsService:RegisterCollisionGroup(name)
 end
 PhysicsService:CollisionGroupSetCollidable("Ground", "Bumper", false)
 PhysicsService:CollisionGroupSetCollidable("Slab", "Bumper", false)
 PhysicsService:CollisionGroupSetCollidable("Slab", "Body", false)
+PhysicsService:CollisionGroupSetCollidable("Traffic", "Bumper", false)
+PhysicsService:CollisionGroupSetCollidable("Traffic", "Body", false)
 workspace.Terrain.CollisionGroup = "Ground"
 task.spawn(function()
 	local floor = workspace:WaitForChild("County"):WaitForChild("Floor")
@@ -86,7 +88,8 @@ end
 local function weightless(character: Model, on: boolean)
 	for _, p in character:GetDescendants() do
 		if p:IsA("BasePart") then
-			p.Massless = on
+			-- In a car they are part of it, also for what it runs into
+			p.Massless, p.CollisionGroup = on, if on then "Body" else "Default"
 		end
 	end
 end

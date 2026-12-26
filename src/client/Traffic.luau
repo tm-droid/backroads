@@ -164,6 +164,7 @@ local function build(kind: string): Body?
 	box.Size = Vector3.new(spec.wide, spec.high - 0.25, spec.long - 0.1) / STUD
 	box.Transparency, box.Anchored, box.CanQuery, box.CanTouch, box.CastShadow =
 		1, true, false, false, false
+	box.CollisionGroup = "Traffic" -- people walk into it; what it does to cars is worked out in Knock
 	box.Parent = model
 	model.Parent = home
 	body.shade = Shade.new(kind, model)

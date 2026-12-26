@@ -1,5 +1,6 @@
 --!strict
 -- Studio only: lets the test tools work the car and the camera by name.
+local RunService = game:GetService("RunService")
 local Driver = require(script.Parent.Driver)
 local View = require(script.Parent.View)
 local Visuals = require(script.Parent.Visuals)
@@ -671,6 +672,84 @@ function Do.bump()
 		math.deg(math.asin(base.LookVector.Y)),
 		math.deg(math.asin(base.RightVector.Y)),
 		table.concat(rows, "; ")
+	)
+end
+-- Run into real traffic: mine and theirs in m/s, side in metres, turn in degrees (180 is head-on), ahead in metres.
+-- How far the car tipped, how high it went, how fast it was thrown and turned
+function Do.ram(
+	kind: string,
+	mine: number,
+	theirs: number,
+	side: number,
+	turn: number,
+	ahead: number
+): string
+	local Traffic = require(script.Parent.Traffic)
+	local car = Driver.car
+	local root = car.root
+	local home, base = root.CFrame, root.CFrame * car.origin
+	local way = base.Rotation * CFrame.Angles(0, math.rad(turn), 0)
+	local meet = base * CFrame.new(side / 0.28, 0, -ahead / 0.28)
+	local other = {
+		id = 900,
+		kind = kind,
+		paint = 3,
+		shots = {} :: { any },
+		roll = 0,
+		dip = 0,
+		speed = 0,
+		horn = false,
+		arm = 0,
+		throttle = 0,
+		seen = math.huge,
+		feed = { running = true, rpm = 800, throttle = 0, speed = 0 },
+	}
+	local function plan(from: number, v: number)
+		table.clear(other.shots)
+		local _, yaw = way:ToOrientation()
+		for i = 0, 40 do
+			table.insert(other.shots, {
+				time = from + i * 0.1,
+				position = meet.Position + way.LookVector * v / 0.28 * i * 0.1,
+				yaw = yaw,
+				pitch = 0,
+				v = v / 0.28,
+				flags = 0,
+			})
+		end
+	end
+	plan(workspace:GetServerTimeNow(), 0)
+	Traffic.cars[900] = other :: any
+	local began = os.clock()
+	while not other.body and os.clock() - began < 8 do
+		task.wait()
+	end
+	plan(workspace:GetServerTimeNow() + 0.22, theirs)
+	root.AssemblyLinearVelocity = base.LookVector * mine / 0.28
+	local up, high, fast, spin, start = 1, 0, 0, 0, os.clock()
+	while os.clock() - start < 2.2 do
+		RunService.PreSimulation:Wait()
+		up = math.min(up, root.CFrame.UpVector.Y)
+		high = math.max(high, (root.Position.Y - home.Y) * 0.28)
+		fast = math.max(fast, root.AssemblyLinearVelocity.Magnitude * 0.28)
+		spin = math.max(spin, root.AssemblyAngularVelocity.Magnitude)
+	end
+	local moved = (root.Position - home.Position).Magnitude * 0.28
+	other.seen = 0
+	task.wait(0.1)
+	root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+	root.CFrame = home
+	return ("%s %g+%g side %g turn %g: up %.2f high %.1f m fastest %.1f m/s spin %.1f moved %.1f m"):format(
+		kind,
+		mine,
+		theirs,
+		side,
+		turn,
+		up,
+		high,
+		fast,
+		spin,
+		moved
 	)
 end
 -- Drive from one place to another as traffic would

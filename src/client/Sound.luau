@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Specs = require(Shared.Drive.Specs)
+local Knock = require(script.Parent.Knock)
 local Driver = require(script.Parent.Driver)
 local Puddles = require(script.Parent.Puddles)
 local Radio = require(script.Parent.Radio)
@@ -410,6 +411,16 @@ local function rideAlong(car: Visuals.Car, dt: number)
 			)
 		end
 	end
+	-- Metal against metal: a deep thud, a crunch over it, and glass or trim rattling after a hard one
+	if Knock.hard > 0.6 then
+		local strong = math.min(Knock.hard / 9, 1)
+		clip(C.shut, 0.25 + 0.75 * strong, 0.34 + random:NextNumber(0, 0.05))
+		clip(C.shut, 0.15 + 0.55 * strong, 0.72 + random:NextNumber(0, 0.15))
+		if strong > 0.35 then
+			clip(C.shut, 0.4 * strong, 1.6 + random:NextNumber(0, 0.3))
+		end
+	end
+	Knock.hard = 0
 	-- A patch in the road: a dull thump through the floor, and a clunk from shocks that are done
 	local chassis = car.chassis
 	if chassis.thump > 4 then

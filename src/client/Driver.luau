@@ -9,6 +9,7 @@ local Car = require(Shared.Drive.Car)
 local Net = require(Shared.Net)
 local Steering = require(Shared.Drive.Steering)
 local Tyre = require(Shared.Drive.Tyre)
+local Knock = require(script.Parent.Knock)
 local Visuals = require(script.Parent.Visuals)
 
 local Driver = {}
@@ -264,6 +265,7 @@ local function drive(car: Visuals.Car, dt: number)
 		end
 	end
 	chassis:step(dt)
+	Knock.step(car.kind, car.root, chassis.origin)
 
 	local f = car.feed
 	f.steer, f.rpm, f.speed, f.throttle, f.brake =
