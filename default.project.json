@@ -1,0 +1,14 @@
+{
+  "name": "backroads",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 400, "StreamingTargetRadius": 2000 },
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true } }
+    },
+    "Lighting": { "$properties": { "Technology": "Future", "GlobalShadows": true } },
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } }
+  }
+}
